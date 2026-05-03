@@ -1,0 +1,98 @@
+/* ============================================
+   ONE COAST - Mobile Touch Controls
+   ============================================ */
+
+.hud-bottom {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 220px;
+  pointer-events: none;
+}
+
+/* ===== 仮想ジョイスティック ===== */
+#joystick-zone {
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 50%;
+  height: 220px;
+  pointer-events: auto;
+  touch-action: none;
+}
+#joystick-base {
+  position: absolute;
+  left: 30px; bottom: 30px;
+  width: 130px; height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.25) 70%, transparent 100%);
+  border: 2px solid rgba(255,255,255,0.25);
+  box-shadow: inset 0 2px 12px rgba(0,0,0,0.4), 0 4px 18px rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.2s;
+}
+#joystick-knob {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffb27a 0%, #ff6a3d 100%);
+  border: 2px solid #fff;
+  box-shadow: 0 4px 14px rgba(255,106,61,0.6), inset 0 2px 6px rgba(255,255,255,0.3);
+  transition: transform 0.05s linear;
+  pointer-events: none;
+}
+
+/* ===== アクションボタン ===== */
+#action-buttons {
+  position: absolute;
+  right: 16px; bottom: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, 70px);
+  grid-template-rows: repeat(2, 70px);
+  gap: 12px;
+  pointer-events: auto;
+}
+.action-btn {
+  width: 70px; height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(0,0,0,0.4) 100%);
+  border: 2px solid rgba(255,255,255,0.3);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.1);
+  transition: all 0.1s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.action-btn:active {
+  transform: scale(0.92);
+  background: radial-gradient(circle, rgba(255,140,80,0.4) 0%, rgba(255,80,40,0.3) 100%);
+  border-color: #ffb27a;
+  box-shadow: 0 0 24px rgba(255,140,80,0.7);
+}
+.action-btn.jump { background-color: rgba(60,200,120,0.15); }
+.action-btn.dash { background-color: rgba(255,200,80,0.15); }
+.action-btn.interact { background-color: rgba(80,160,255,0.15); }
+.action-btn.camera { background-color: rgba(200,120,255,0.15); }
+
+.action-btn.held {
+  transform: scale(0.95);
+  background: radial-gradient(circle, rgba(255,140,80,0.5) 0%, rgba(255,80,40,0.4) 100%);
+  border-color: #ffb27a;
+}
+
+/* PCではタッチUI非表示 */
+@media (min-width: 1024px) and (hover: hover) {
+  .hud-bottom { display: none; }
+}
+
+/* 横向き iPhone セーフエリア */
+@supports (padding: max(0px)) {
+  #joystick-base {
+    left: max(30px, env(safe-area-inset-left));
+    bottom: max(30px, env(safe-area-inset-bottom));
+  }
+  #action-buttons {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}

@@ -1,0 +1,246 @@
+/* ============================================
+   ONE COAST - In-game HUD
+   ============================================ */
+#game-container {
+  position: fixed; inset: 0;
+  background: #000;
+}
+#game-canvas {
+  display: block;
+  width: 100%; height: 100%;
+  outline: none;
+}
+
+#hud {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  z-index: 100;
+}
+#hud > * { pointer-events: auto; }
+
+/* ===== 上部 HUD ===== */
+.hud-top {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: 14px 16px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 14px;
+}
+.hud-top-left { display: flex; flex-direction: column; gap: 8px; }
+.player-card {
+  display: flex; align-items: center; gap: 10px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.35));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  padding: 8px 14px 8px 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+}
+.player-avatar {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, #ff6a3d, #ff8a4d);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-size: 16px;
+  border: 2px solid rgba(255,255,255,0.2);
+}
+.player-name {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #fff;
+}
+.player-level {
+  font-size: 11px;
+  color: #ffb27a;
+  font-weight: 600;
+}
+.status-bars { display: flex; flex-direction: column; gap: 4px; }
+.bar {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: 8px;
+  padding: 4px 10px 4px 8px;
+  width: 200px;
+}
+.bar i { font-size: 11px; width: 14px; }
+.bar.hp i { color: #ff5c5c; }
+.bar.st i { color: #ffce4d; }
+.bar-fill {
+  flex: 1;
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bar-fill > div {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+.bar.hp .bar-fill > div { background: linear-gradient(90deg, #ff3030, #ff8585); }
+.bar.st .bar-fill > div { background: linear-gradient(90deg, #ffb700, #ffe066); }
+
+.hud-top-center {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.time-display {
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 6px 16px;
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'Orbitron', monospace;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+}
+.time-display > i { color: #ffb27a; }
+.weather-icon { color: #ffd966; }
+
+#minimap-wrap {
+  position: relative;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(255,255,255,0.18);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+  background: rgba(0,0,0,0.5);
+}
+#minimap { display: block; width: 100%; height: 100%; }
+.minimap-label {
+  position: absolute; bottom: 6px; left: 0; right: 0;
+  text-align: center;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+  font-weight: 700;
+}
+
+/* ===== FPSパネル ===== */
+#fps-panel {
+  position: absolute;
+  top: 14px; right: 190px;
+  background: rgba(0,0,0,0.6);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-family: 'Orbitron', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #ffce4d;
+  line-height: 1.7;
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  #fps-panel { top: auto; bottom: 240px; right: 10px; font-size: 9px; padding: 4px 7px; }
+}
+
+/* ===== ポーズボタン ===== */
+#btn-pause {
+  position: absolute;
+  top: 14px; right: 14px;
+  display: none;
+}
+@media (max-width: 700px) {
+  #btn-pause {
+    display: block;
+    background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+}
+
+/* ===== 中央メッセージ ===== */
+#center-message {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(20px, 4vw, 36px);
+  font-weight: 900;
+  letter-spacing: 6px;
+  text-shadow: 0 2px 30px rgba(0,0,0,0.9), 0 0 40px rgba(255,140,80,0.5);
+  text-align: center;
+  pointer-events: none;
+  animation: centerFade 3s ease forwards;
+}
+@keyframes centerFade {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ===== インタラクトプロンプト ===== */
+#interact-prompt {
+  position: absolute;
+  bottom: 36%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, rgba(255,106,61,0.85), rgba(255,140,80,0.85));
+  border: 1px solid #fff;
+  color: #fff;
+  padding: 10px 22px;
+  border-radius: 30px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 2px;
+  box-shadow: 0 4px 24px rgba(255,106,61,0.6);
+  pointer-events: none;
+  animation: interactPulse 1.4s ease-in-out infinite;
+}
+@keyframes interactPulse {
+  0%,100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.06); }
+}
+
+/* ===== ダイアログ ===== */
+#dialog-box {
+  position: absolute;
+  bottom: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%; max-width: 720px;
+  background: linear-gradient(180deg, rgba(15,25,45,0.95), rgba(8,15,30,0.95));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,140,80,0.5);
+  border-radius: 14px;
+  padding: 16px 20px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.7), 0 0 60px rgba(255,140,80,0.15);
+  cursor: pointer;
+}
+.dialog-name {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: #ffb27a;
+  margin-bottom: 8px;
+}
+.dialog-text {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #fff;
+  min-height: 50px;
+}
+.dialog-hint {
+  font-size: 10px;
+  color: #88a0c8;
+  text-align: right;
+  margin-top: 8px;
+  letter-spacing: 1px;
+}

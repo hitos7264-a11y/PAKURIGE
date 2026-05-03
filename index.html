@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0e1a">
+<title>ONE COAST — Open World Mobile</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+
+<!-- ===== ローディング画面 ===== -->
+<div id="loading-screen">
+  <div class="loading-bg"></div>
+  <div class="loading-content">
+    <div class="loading-logo">
+      <span class="logo-bracket">[</span>
+      <span class="logo-main">ONE&nbsp;COAST</span>
+      <span class="logo-bracket">]</span>
+    </div>
+    <div class="loading-sub">OPEN WORLD · MOBILE EDITION</div>
+    <div class="loading-bar-wrap">
+      <div class="loading-bar"><div id="loading-bar-fill"></div></div>
+      <div id="loading-percent">0%</div>
+    </div>
+    <div id="loading-status">エンジンを起動中...</div>
+    <div class="loading-tips">
+      <i class="fas fa-lightbulb"></i>
+      <span id="loading-tip">TIP: スワイプでカメラを回転、左下のジョイスティックで移動できます</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== タイトル画面 ===== -->
+<div id="title-screen" class="hidden">
+  <div class="title-bg-video"></div>
+  <div class="title-overlay"></div>
+  <div class="title-content">
+    <div class="title-logo">
+      <div class="title-logo-main">ONE&nbsp;COAST</div>
+      <div class="title-logo-sub">— SUNSET BAY —</div>
+    </div>
+    <div class="title-buttons">
+      <button id="btn-start-game" class="title-btn primary">
+        <i class="fas fa-play"></i> ゲーム開始
+      </button>
+      <button id="btn-open-settings" class="title-btn">
+        <i class="fas fa-sliders"></i> グラフィック設定
+      </button>
+      <button id="btn-open-controls" class="title-btn">
+        <i class="fas fa-gamepad"></i> 操作方法
+      </button>
+      <button id="btn-open-credits" class="title-btn">
+        <i class="fas fa-info-circle"></i> クレジット
+      </button>
+    </div>
+    <div class="title-footer">
+      <div>v1.0.0 · WebGL2 · Three.js</div>
+      <div id="device-info"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== グラフィック設定画面 ===== -->
+<div id="settings-screen" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2><i class="fas fa-sliders"></i> グラフィック設定</h2>
+      <button class="modal-close" data-close="settings-screen"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-section">
+        <h3>解像度プリセット</h3>
+        <div class="quality-grid">
+          <button class="quality-btn" data-quality="ultralow">
+            <div class="q-icon"><i class="fas fa-feather"></i></div>
+            <div class="q-name">超低</div>
+            <div class="q-desc">最軽量・古い端末向け<br>影なし · 30FPS狙い</div>
+            <div class="q-spec">レンダースケール 50%</div>
+          </button>
+          <button class="quality-btn active" data-quality="normal">
+            <div class="q-icon"><i class="fas fa-leaf"></i></div>
+            <div class="q-name">普通</div>
+            <div class="q-desc">バランス重視<br>影あり · 60FPS狙い</div>
+            <div class="q-spec">レンダースケール 75%</div>
+          </button>
+          <button class="quality-btn" data-quality="high">
+            <div class="q-icon"><i class="fas fa-fire"></i></div>
+            <div class="q-name">最高</div>
+            <div class="q-desc">高品質シェーダー<br>Bloom · 反射 · ソフトシャドウ</div>
+            <div class="q-spec">レンダースケール 100%</div>
+          </button>
+          <button class="quality-btn" data-quality="ultra">
+            <div class="q-icon"><i class="fas fa-crown"></i></div>
+            <div class="q-name">超最高</div>
+            <div class="q-desc">フラッグシップ端末向け<br>SSAO風 · 高解像度影 · Bloom強</div>
+            <div class="q-spec">レンダースケール 130% (DSR)</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>詳細設定</h3>
+        <div class="setting-row">
+          <label>視野距離 (Draw Distance)</label>
+          <input type="range" id="opt-drawdist" min="200" max="2000" step="100" value="1000">
+          <span class="setting-value" id="val-drawdist">1000m</span>
+        </div>
+        <div class="setting-row">
+          <label>影の品質</label>
+          <select id="opt-shadow">
+            <option value="off">オフ</option>
+            <option value="low">低</option>
+            <option value="med" selected>中</option>
+            <option value="high">高</option>
+            <option value="ultra">超高</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label>アンチエイリアス</label>
+          <select id="opt-aa">
+            <option value="off">オフ</option>
+            <option value="fxaa" selected>FXAA</option>
+            <option value="smaa">SMAA</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label>ブルーム (Bloom)</label>
+          <input type="checkbox" id="opt-bloom" checked>
+        </div>
+        <div class="setting-row">
+          <label>SSAO風 環境光遮蔽</label>
+          <input type="checkbox" id="opt-ssao">
+        </div>
+        <div class="setting-row">
+          <label>水面の反射</label>
+          <select id="opt-water">
+            <option value="flat">平面</option>
+            <option value="wave" selected>波</option>
+            <option value="reflect">波+反射</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label>植生密度</label>
+          <input type="range" id="opt-foliage" min="0" max="100" step="10" value="70">
+          <span class="setting-value" id="val-foliage">70%</span>
+        </div>
+        <div class="setting-row">
+          <label>霧 (Atmospheric Fog)</label>
+          <input type="checkbox" id="opt-fog" checked>
+        </div>
+        <div class="setting-row">
+          <label>FPS表示</label>
+          <input type="checkbox" id="opt-fps" checked>
+        </div>
+        <div class="setting-row">
+          <label>NPU/AI 加速 (実験的)</label>
+          <input type="checkbox" id="opt-npu">
+          <span class="setting-hint" id="npu-status">確認中...</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="title-btn" data-close="settings-screen">完了</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 操作方法画面 ===== -->
+<div id="controls-screen" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2><i class="fas fa-gamepad"></i> 操作方法</h2>
+      <button class="modal-close" data-close="controls-screen"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="controls-grid">
+        <div class="control-item"><i class="fas fa-arrows-up-down-left-right"></i><div><b>左下ジョイスティック</b><br>キャラクターの移動</div></div>
+        <div class="control-item"><i class="fas fa-hand-pointer"></i><div><b>右側スワイプ</b><br>カメラ視点の回転</div></div>
+        <div class="control-item"><i class="fas fa-person-running"></i><div><b>ダッシュボタン</b><br>長押しで走る</div></div>
+        <div class="control-item"><i class="fas fa-arrow-up"></i><div><b>ジャンプボタン</b><br>キャラクターがジャンプ</div></div>
+        <div class="control-item"><i class="fas fa-hand"></i><div><b>インタラクトボタン</b><br>NPCや物と対話</div></div>
+        <div class="control-item"><i class="fas fa-camera"></i><div><b>視点ボタン</b><br>一人称/三人称切替</div></div>
+        <div class="control-item"><i class="fas fa-keyboard"></i><div><b>PC: WASD</b><br>移動 / Shift走る / Space跳ぶ</div></div>
+        <div class="control-item"><i class="fas fa-mouse"></i><div><b>PC: マウス</b><br>視点回転 (クリックでロック)</div></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="title-btn" data-close="controls-screen">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== クレジット画面 ===== -->
+<div id="credits-screen" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2><i class="fas fa-info-circle"></i> クレジット</h2>
+      <button class="modal-close" data-close="credits-screen"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <h3>使用ライブラリ</h3>
+      <ul>
+        <li><b>Three.js</b> r158 - 3Dレンダリングエンジン (MIT)</li>
+        <li><b>Three.js Examples</b> - Sky / Water / EffectComposer (MIT)</li>
+        <li><b>Font Awesome 6</b> - アイコン</li>
+        <li><b>Google Fonts</b> - Orbitron, Inter</li>
+      </ul>
+      <h3>3Dアセット (CC0 / 公開素材)</h3>
+      <ul>
+        <li><b>Quaternius</b> - Ultimate Nature Pack (CC0)</li>
+        <li><b>Kenney.nl</b> - City Kit (CC0)</li>
+        <li><b>Poly Pizza / Poly Haven</b> - 各種CC0モデル参照</li>
+      </ul>
+      <h3>制作</h3>
+      <p>本作は Three.js とWebGL2のみで実装された<br>軽量オープンワールド技術デモです。</p>
+      <p style="opacity:.6;font-size:.85em">本格的な商用3Dゲームと比較するとアセット量・グラフィック品質には大きな差がありますが、ブラウザ環境で動作する範囲で最大限のクオリティを目指しています。</p>
+    </div>
+    <div class="modal-footer">
+      <button class="title-btn" data-close="credits-screen">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ゲーム画面 ===== -->
+<div id="game-container" class="hidden">
+  <canvas id="game-canvas"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <!-- 上部 -->
+    <div class="hud-top">
+      <div class="hud-top-left">
+        <div class="player-card">
+          <div class="player-avatar"><i class="fas fa-user"></i></div>
+          <div class="player-info">
+            <div class="player-name">PLAYER</div>
+            <div class="player-level">Lv.<span id="player-level">12</span></div>
+          </div>
+        </div>
+        <div class="status-bars">
+          <div class="bar hp"><i class="fas fa-heart"></i><div class="bar-fill"><div id="hp-fill" style="width:100%"></div></div></div>
+          <div class="bar st"><i class="fas fa-bolt"></i><div class="bar-fill"><div id="st-fill" style="width:100%"></div></div></div>
+        </div>
+      </div>
+      <div class="hud-top-center">
+        <div class="time-display">
+          <i class="fas fa-clock"></i>
+          <span id="game-time">12:00</span>
+          <span class="weather-icon" id="weather-icon"><i class="fas fa-sun"></i></span>
+        </div>
+      </div>
+      <div class="hud-top-right">
+        <div id="minimap-wrap">
+          <canvas id="minimap" width="160" height="160"></canvas>
+          <div class="minimap-label">SUNSET BAY</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中央メッセージ -->
+    <div id="center-message" class="hidden"></div>
+
+    <!-- 下部・モバイル操作 -->
+    <div class="hud-bottom">
+      <div id="joystick-zone">
+        <div id="joystick-base">
+          <div id="joystick-knob"></div>
+        </div>
+      </div>
+      <div id="action-buttons">
+        <button class="action-btn jump" id="btn-jump"><i class="fas fa-arrow-up"></i></button>
+        <button class="action-btn dash" id="btn-dash"><i class="fas fa-person-running"></i></button>
+        <button class="action-btn interact" id="btn-interact"><i class="fas fa-hand"></i></button>
+        <button class="action-btn camera" id="btn-camera"><i class="fas fa-camera-rotate"></i></button>
+      </div>
+    </div>
+
+    <!-- 右上FPS -->
+    <div id="fps-panel">
+      <div>FPS: <span id="fps-val">0</span></div>
+      <div>Tris: <span id="tri-val">0</span></div>
+      <div>Calls: <span id="call-val">0</span></div>
+      <div>Q: <span id="q-val">normal</span></div>
+    </div>
+
+    <!-- メニュー -->
+    <button id="btn-pause"><i class="fas fa-bars"></i></button>
+  </div>
+
+  <!-- ポーズ -->
+  <div id="pause-screen" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2><i class="fas fa-pause"></i> ポーズ</h2>
+      </div>
+      <div class="modal-body">
+        <button id="btn-resume" class="title-btn primary"><i class="fas fa-play"></i> 再開</button>
+        <button id="btn-pause-settings" class="title-btn"><i class="fas fa-sliders"></i> グラフィック設定</button>
+        <button id="btn-quit" class="title-btn"><i class="fas fa-door-open"></i> タイトルに戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- インタラクト プロンプト -->
+  <div id="interact-prompt" class="hidden">
+    <i class="fas fa-hand"></i> <span id="interact-text">話す</span>
+  </div>
+
+  <!-- ダイアログ -->
+  <div id="dialog-box" class="hidden">
+    <div class="dialog-name" id="dialog-name">NPC</div>
+    <div class="dialog-text" id="dialog-text"></div>
+    <div class="dialog-hint">タップして続ける</div>
+  </div>
+</div>
+
+<!-- ===== Three.js 本体 (ESM import map) ===== -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
